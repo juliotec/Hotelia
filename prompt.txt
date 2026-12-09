@@ -1,0 +1,9 @@
+Refactoriza todo el proyecto Hotelia en C:\Julio\Desarrollo\Hotelia para que cumpla al 100 % con la nueva sección "3. Strict C# Code Style & Folder Architecture" de .github/copilot-instructions.md:
+1. Extrae todas las clases auxiliares que quedaron dentro de MainWindow.xaml.cs (HabitacionCard, EstanciaRow, HabitacionRow, HuespedRow, HistorialRow, ComboHuespedItem, ComboHabItem) a archivos individuales en la carpeta ViewModels/ (una clase por archivo).
+2. Renombra todos los métodos y manejadores de eventos en MainWindow.xaml y MainWindow.xaml.cs para eliminar todos los guiones bajos (_) y usar PascalCase estricto sin dos mayúsculas seguidas (ej. NavTableroClick, BtnCheckInClick, GridHabitacionesSelectionChanged, etc.).
+3. Revisa todos los archivos .cs del proyecto (Models/, Data/, ViewModels/, App.xaml.cs, MainWindow.xaml.cs) para garantizar:
+   - Llaves Allman ({ y } siempre en su propia línea, incluso en if/else/foreach de una sola línea; sin if de una sola línea sin llaves).
+   - Uso obligatorio de var en todas las variables locales.
+   - Línea en blanco obligatoria separando cualquier bloque de declaraciones de variables del resto del código ejecutable.
+   - Cero nombres con dos mayúsculas consecutivas (ni en variables, parámetros, propiedades, métodos o clases).
+4. Ejecuta dotnet build y verifica que compile con 0 errores y 0 advertencias.
