@@ -1,10 +1,10 @@
-# Copilot Instructions (local only, never committed: listed in .git/info/exclude)
+# Copilot Instructions
 
 > **MANDATORY FIRST ACTION ON EVERY USER TURN, ZERO EXCEPTIONS - before any read, command or reply:** create or resume `progreso.md` in the project root (UTF-8 no BOM, CRLF) via a Python script in Temp. STRICTLY FORBIDDEN to start Step N+1 or reply while Step N remains `[ ]`. Mechanics: section 1.
 
 Abbreviations (all our files):
-- `Root` = `C:\Ruta\De\Tu\Proyecto` (working repo, WPF C# solution)
-- `Temp` = `C:\Ruta\De\Tu\Proyecto\Temp` (disposable scripts and logs, git-excluded)
+- `Root` = `C:\Julio\Desarrollo\Hotelia` (working repo, WPF C# solution)
+- `Temp` = `C:\Julio\Desarrollo\Hotelia\Temp` (disposable scripts and logs, git-excluded)
 - `python` = `C:\Julio\Agente\Tools\Python\python.exe` (or your local python.exe path)
 - `git` = `C:\Julio\Agente\Tools\PortableGit` (or your local git path)
 
@@ -35,9 +35,9 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
 - **Fast Python file creation & editing (via Temp):**
   1. Never edit file contents directly in the editor or raw PowerShell; PowerShell is only for writing the Temp script and invoking `python`.
   2. When creating a brand-new file (`.cs`, `.xaml`, or Temp script), generate it complete in a single literal PowerShell here-string:
-     `[IO.File]::WriteAllText('C:/Ruta/De/Tu/Proyecto/Temp/script.py', @' ... '@)`
+     `[IO.File]::WriteAllText('C:\Julio\Desarrollo\Hotelia\Temp\script.py', @' ... '@)`
      (`'@` alone at column 0 of the closing line so quotes, backslashes, XAML tags, and regexes need zero escaping).
   3. Verify the script size is `> 0` and run it with `python -I -u -X utf8` in the same terminal call:
-     `if ((Get-Item path).Length -gt 0) { C:/Julio/Agente/Tools/Python/python.exe -I -u -X utf8 path }`
+     `if ((Get-Item path).Length -gt 0) { C:\Julio\Agente\Tools\Python\python.exe -I -u -X utf8 path }`
   4. When modifying an existing file, edit one function, class, or XAML block at a time (never rewrite a whole existing long file blindly). Find each target anchor uniquely, read via `open(p, "rb").read().decode("utf-8-sig").splitlines()`, prepare `data = (...).encode("utf-8")` before `open(..., "wb")`, preserve exact line endings (`\r\n` CRLF for `progreso.md` and `.cs`/`.xaml` on Windows), and print every changed line in full.
   5. Keep every Temp script small and focused on the current step. Never slice or match files by hardcoded line numbers (use unique text anchors); if an approach fails twice on the same problem, stop patching it and switch strategy.
