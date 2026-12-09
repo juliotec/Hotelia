@@ -361,3 +361,12 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Custom
+Temp/
+progreso.md
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
