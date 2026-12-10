@@ -1,56 +1,42 @@
-# Copilot Instructions
+# Reglas Hotelia (WPF C# + EF Core SQLite)
 
-> **MANDATORY FIRST ACTION ON EVERY USER TURN, ZERO EXCEPTIONS - before any read, command or reply:** create or resume `progreso.md` in the project root (UTF-8 no BOM, CRLF) via a Python script in Temp. STRICTLY FORBIDDEN to start Step N+1 or reply while Step N remains `[ ]`. Mechanics: section 1.
+**Primera acción de CADA turno (sin excepciones), antes de leer, comandar o responder:** crear/reanudar `progreso.md` (raíz, UTF-8 sin BOM, CRLF) vía script Python en `Temp`. Prohibido iniciar Paso N+1 o responder con Paso N `[ ]` (mecánica §1).
 
-Abbreviations (all our files):
-- `Root` = `C:\Julio\Desarrollo\Hotelia` (working repo, WPF C# solution)
-- `Temp` = `C:\Julio\Desarrollo\Hotelia\Temp` (disposable scripts and logs, git-excluded)
-- `python` = `C:\Julio\Agente\Tools\Python\python.exe` (not on PATH)
-- `git` = `C:\Julio\Agente\Tools\PortableGit` (the only git allowed)
+**Abreviaturas:** `Root`=`C:\Julio\Desarrollo\Hotelia` (repo WPF C#) · `Temp`=`Root\Temp` (descartable, git-excluido) · `python`=`C:\Julio\Agente\Tools\Python\python.exe` (no en PATH) · `git`=`C:\Julio\Agente\Tools\PortableGit` (el único permitido).
 
-Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `apply_patch`), the VS read tools (`view`, `view_range`, `get_file`) or the grep tool: every file is created/edited and every read/search goes through a Python script in Temp (no `Get-Content`, `Select-String` or `ReadAllLines`), bounded line ranges only, never whole files (section 4).
+**Prohibido:** herramientas de editor (`create_file`, `edit_file`, `write_file`, `apply_patch`), de lectura de VS (`view`, `view_range`, `get_file`), grep, `Get-Content`, `Select-String`, `ReadAllLines`: toda creación/edición/lectura/búsqueda por script Python en `Temp`, solo rangos acotados, nunca archivos completos (§4).
 
-## 1. Start here & `progreso.md`
-- `progreso.md` is the durable memory (`Goal: ...`, `- [ ] Step N: ...`, exact paths/commands), read and written ONLY via Python in Temp (UTF-8 no BOM, CRLF).
-- At turn start, if `progreso.md` exists and matches the task, print it and resume from the first `- [ ]`; otherwise initialize it and start Step 1 immediately without asking (never draft code in thinking or emit plain-text status without a terminal tool call in the same turn).
-- **ATOMIC COMPLETION RULE (NO EXCEPTIONS):** the Temp script that finishes Step N MUST end by replacing `- [ ] Step N:` with `- [x] Step N:` plus ` -> <summary <=10 words>` on that exact line (never in a separate turn/reply); format `- [x] Step 1: Crear modelos Hotel -> Modelos Habitacion y Reserva creados`.
-- Never advance with the previous step unchecked; after context pruning, read `progreso.md` first and trust `[x]` lines without re-running them unless a later step fails on them (on error, log it, adjust the remaining `[ ]` steps, max 2 retries; if still failing, stop and keep `progreso.md` on disk).
-- Delete `progreso.md` (ONLY that file, never Temp contents) via Python in Temp right before the final response once every step is `[x]`.
-- Reply to the user in Spanish.
-- Be direct and concise in replies: do not repeat code blocks that did not change.
-- When the user asks a question, only answer it: no builds, tests, or edits until the user says to do it; same for any read-only request (status, logs, files): inspect and answer, change nothing.
-- Do not ask for confirmation on routine code edits, local git commits, or `dotnet build` checks: execute the task end-to-end and report what was done. Ask only when requirements are ambiguous.
+## 1. `progreso.md` (memoria duradera)
+- Formato: `Goal: ...` + `- [ ] Paso N: ...` + rutas/comandos exactos. Leer/escribir SOLO vía Python en `Temp` (UTF-8 sin BOM, CRLF).
+- Inicio de turno: si existe y coincide con la tarea, imprimirlo y reanudar del primer `[ ]`; si no, inicializarlo y empezar Paso 1 sin preguntar (nunca sólo texto sin llamada a terminal en el mismo turno).
+- **Regla atómica:** el script que termina Paso N debe terminar reemplazando `- [ ] Paso N:` por `- [x] Paso N: ... -> resumen <=10 palabras` en esa misma línea (nunca en otro turno). Ej: `- [x] Paso 1: Crear modelos -> Modelos creados`.
+- Nunca avanzar con paso anterior sin marcar; tras recorte de contexto, leer `progreso.md` primero y confiar en `[x]` sin re-ejecutar (salvo que un paso posterior falle por ellos: registrar error, ajustar pasos restantes, máx 2 reintentos; si sigue fallando, parar y dejar `progreso.md` en disco).
+- Borrar `progreso.md` (solo ese archivo, nunca `Temp`) vía Python en `Temp` justo antes de la respuesta final, con todo `[x]`.
+- Responder en español. Directo y conciso: no repetir bloques de código sin cambios.
+- Pregunta del usuario: solo responder; sin builds/tests/edits hasta que pida; igual con peticiones de solo lectura (estado, logs, archivos): inspeccionar y responder, no cambiar nada.
+- No pedir confirmación para ediciones rutinarias, commits locales ni `dotnet build`: ejecutar de extremo a extremo y reportar. Preguntar solo si los requisitos son ambiguos.
 
-## 2. Project Stack & Rules (WPF + C# + EF Core + SQLite)
-- **UI Framework:** WPF (.NET 8/9/10) in C# (Windows). Keep XAML clean and bind UI lists to `ObservableCollection<T>` or standard MVVM / code-behind patterns consistently.
-- **Database:** Local SQLite using exclusively the official Microsoft package `Microsoft.EntityFrameworkCore.Sqlite` (no third-party SQLite wrappers).
-- **Database Location:** Always resolve the database path dynamically relative to the executable folder (`Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "hotel.db")`) so it stays portable in the same folder as the `.exe`. Initialize schema cleanly on startup (`Database.EnsureCreated()`).
-- **Verification:** After creating or modifying `.cs` or `.xaml` files, verify compilation with `dotnet build` directly in PowerShell before marking the build/code step `[x]`. Never launch the GUI `.exe` yourself unless explicitly asked; let the user run and test the window.
+## 2. Stack y reglas de proyecto
+- **UI:** WPF (.NET 8/9/10) en C# (Windows). XAML limpio; listas UI ligadas a `ObservableCollection<T>`; MVVM o code-behind consistente.
+- **BD:** SQLite local SOLO con `Microsoft.EntityFrameworkCore.Sqlite` (sin envolturas de terceros).
+- **Ruta BD:** siempre relativa al directorio del `.exe`: `Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "hotel.db")` (portable junto al `.exe`); esquema en arranque con `Database.EnsureCreated()`.
+- **Verificación:** tras crear/modificar `.cs` o `.xaml`, compilar con `dotnet build` en PowerShell antes de marcar el paso `[x]`. Nunca lanzar el `.exe` de la GUI salvo petición explícita: la ventana la prueba el usuario.
 
-## 3. Strict C# Code Style & Folder Architecture (MANDATORY)
-1. Always place `{` and `}` on their own separate line below the code, never on the same line, throughout the entire codebase.
-2. Always use `var`; consecutive `var` declarations have no blank lines between them, and any `var` block must be separated by 1 blank line from non-`var` statements both above (unless right after `{`) and below.
-3. **Naming Rules:**
-   - Never put two consecutive uppercase letters in any identifier.
-   - Methods, Events, Classes, Structs, Enums, Properties, Constants: `PascalCase` with no underscores `_`.
-   - Local Variables, Parameters, Private Fields: `camelCase` (or `_camelCase` for private fields).
-4. **One Class Per File & Clean Folder Structure:**
-   - Every class, record, enum, or view-model row/card in its own dedicated `.cs` file matching the exact class name (`ClassName.cs`).
-   - Folders: `Models/`, `Data/`, `ViewModels/`, `Views/`, and root for `App.xaml` / `MainWindow.xaml`.
+## 3. Estilo C# y arquitectura (obligatorio)
+1. `{` y `}` siempre en línea propia, nunca en la misma que el código.
+2. Siempre `var`; declaraciones `var` consecutivas sin línea en blanco entre ellas; un bloque `var` va separado 1 línea en blanco de sentencias no-`var` arriba (salvo justo tras `{`) y abajo.
+3. **Nomenclatura:** nunca dos mayúsculas consecutivas en identificadores; métodos/eventos/clases/structs/enums/propiedades/constantes en `PascalCase` sin `_`; variables locales, parámetros y campos privados en `camelCase` (`_camelCase` para campos privados).
+4. **Una clase por archivo:** cada clase, record, enum o fila/tarjeta de view-model en su propio `.cs` con el nombre exacto de la clase (`ClassName.cs`). Carpetas: `Models/`, `Data/`, `ViewModels/`, `Views/`; `App.xaml`/`MainWindow.xaml` en la raíz.
 
-## 4. Terminal, Fast Reading & Fast Python Editing
-- **Terminal execution:** The terminal/shell tool executes native PowerShell directly on Windows—never wrap commands in `cmd /c` and never leave detached background processes.
-- **Git hygiene:** Before any command that invokes `git`, clear VS environment leaks (`Remove-Item Env:GIT_CONFIG_* -ErrorAction Ignore`) and prepend PortableGit to PATH: `$env:PATH='C:\Julio\Agente\Tools\PortableGit\cmd;C:\Julio\Agente\Tools\PortableGit\usr\bin;' + $env:PATH`.
-- **GitHub Authentication (Local Only):** When pushing commits or tags to GitHub, read the GitHub token dynamically from `C:\Julio\Agente\Keys` inside a Temp Python script or transient PowerShell variable (never print the token to console/logs, never hardcode it in repo files, and always reset remote URLs back to clean HTTPS without credentials after pushing).
-- **No waiting/polling loops** and **no output filtering/redirection** (`Select-Object`, `Out-File`, `Tee-Object`) on build commands so progress is visible live.
-- **Token-saving bounded reads:** No read script may print more than **280 lines or 22,000 characters** to the console; process large files inside Python in Temp without dumping them. Before reading line ranges, locate targets first with a Python search script in Temp printing only `path:line | text` matches, then read only `+-20` lines around the match (up to 280 lines only for short files). Decode console/file reads as `utf-8-sig` to tolerate BOMs on Windows.
-- **Fast Python file creation & editing (via Temp):**
-  1. Never edit file contents directly in the editor or raw PowerShell; PowerShell is only for writing the Temp script and invoking `python`. Ensure `Temp` exists (`New-Item -ItemType Directory -Force -Path 'C:\Julio\Desarrollo\Hotelia\Temp' | Out-Null`) before writing scripts.
-  2. When creating a brand-new file (`.cs`, `.xaml`, or Temp script), generate it complete in a single literal PowerShell here-string:
-     `[IO.File]::WriteAllText('C:\Julio\Desarrollo\Hotelia\Temp\script.py', @' ... '@)`
-     (`'@` alone at column 0 of the closing line so quotes, backslashes, XAML tags, and regexes need zero escaping).
-  3. Verify the script size is `> 0` and run it with `python -I -u -X utf8` in the same terminal call:
-     `if ((Get-Item path).Length -gt 0) { C:\Julio\Agente\Tools\Python\python.exe -I -u -X utf8 path }`
-     If missing or 0 bytes, check once more before recreating; no output means it did not run—check the disk before saying it is done.
-  4. When modifying an existing file, edit one target block at a time using unique text anchors. Read via `lines = open(p, "rb").read().decode("utf-8-sig").splitlines()` (never raw `.replace("\r\n", "\n").split("\n")`, which leaves stray `\r` on `\r\r\n` lines) and prepare `data = ("\r\n".join(lines) + "\r\n").encode("utf-8")` before `open(p, "wb")` (never call `open(..., "wb")` until `bytes` are ready).
-  5. Before editing or refactoring any rule, guide, or note file (`.md`), copy the intact original to `C:\Julio\Desarrollo\Hotelia\Temp\bck_<filename>` and transform from that backup in one clean pass. Keep every Temp script small and focused on the current step; never slice or match files by hardcoded line numbers (use unique text anchors).
+## 4. Terminal, lectura y edición rápida (Python en `Temp`)
+- **Terminal:** PowerShell nativo directo; nunca envolver en `cmd /c`; nunca dejar procesos en segundo plano desligados.
+- **Git:** antes de usar `git`: `Remove-Item Env:GIT_CONFIG_* -ErrorAction Ignore` y `$env:PATH='C:\Julio\Agente\Tools\PortableGit\cmd;C:\Julio\Agente\Tools\PortableGit\usr\bin;' + $env:PATH`.
+- **GitHub (solo local):** el token se lee dinámicamente de `C:\Julio\Agente\Keys` dentro del script Python de `Temp` o variable de PowerShell transitoria; nunca imprimirlo ni hardcodearlo en el repo; tras el push, dejar las URLs remote limpias en HTTPS sin credenciales.
+- **Builds:** sin bucles de espera/polling ni filtrado/redirección de salida (`Select-Object`, `Out-File`, `Tee-Object`); progreso visible en vivo.
+- **Lecturas acotadas:** ningún script de lectura imprime más de **280 líneas o 22.000 caracteres**; procesar archivos grandes dentro de Python sin volcarlos; localizar primero con script de búsqueda que imprime solo `ruta:linea | texto` y leer solo ±20 líneas alrededor (máx 280, solo archivos cortos); decodificar siempre `utf-8-sig`.
+- **Creación/edición de archivos:**
+  1. Nunca editar directamente con el editor ni PowerShell crudo; PowerShell solo para escribir el script de `Temp` y llamar a `python`. Asegurar `Temp` antes: `New-Item -ItemType Directory -Force -Path 'C:\Julio\Desarrollo\Hotelia\Temp' | Out-Null`.
+  2. Archivos nuevos (`.cs`, `.xaml`, script de `Temp`): generarlos completos en un solo here-string literal: `[IO.File]::WriteAllText('...\Temp\script.py', @' ... '@)` (el `'@` de cierre en columna 0: comillas, barras, XAML y regex sin escapar).
+  3. Verificar tamaño `> 0` y ejecutar en la misma llamada: `if ((Get-Item ruta).Length -gt 0) { C:\Julio\Agente\Tools\Python\python.exe -I -u -X utf8 ruta }`. Si falta o son 0 bytes, comprobar una vez antes de recrear; sin salida = no se ejecutó: verificar el disco antes de decir que está hecho.
+  4. Archivos existentes: un bloque objetivo por edición, con anclas de texto únicas. Leer con `lines = open(p, "rb").read().decode("utf-8-sig").splitlines()` (nunca `.replace("\r\n", "\n").split("\n")`, que deja `` huérfanos) y preparar `data = ("\r\n".join(lines) + "\r\n").encode("utf-8")` antes de `open(p, "wb")` (nunca abrir en `"wb"` hasta tener los bytes listos).
+  5. Antes de editar/refactorizar un `.md` de reglas/guias/notas, copiar el original intacto a `Temp\bck_<nombre>` y transformar desde ese backup en una sola pasada limpia. Scripts de `Temp` pequeños y enfocados en el paso actual; nunca recortar/corresponder por números de línea hardcodeados (usar anclas de texto únicas).
