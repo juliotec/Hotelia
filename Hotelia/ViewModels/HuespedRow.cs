@@ -11,5 +11,7 @@ namespace Hotelia.ViewModels
         public string DocumentoIdentidad { get; set; } = string.Empty;
 
         public string Notas { get; set; } = string.Empty;
+
+        public string EstadoTexto { get; set; } = string.Empty;
     }
 }

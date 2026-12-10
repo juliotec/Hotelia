@@ -15,5 +15,7 @@ namespace Hotelia.ViewModels
         public int Noches { get; set; }
 
         public string TotalTexto { get; set; } = string.Empty;
+
+        public bool Vencida { get; set; }
     }
 }

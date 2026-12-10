@@ -11,5 +11,7 @@ namespace Hotelia.Models
         public string DocumentoIdentidad { get; set; } = string.Empty;
 
         public string Notas { get; set; } = string.Empty;
+
+        public bool Activo { get; set; } = true;
     }
 }

@@ -14,6 +14,8 @@ namespace Hotelia.Data
 
         public DbSet<Estancia> Estancias { get; set; }
 
+        public DbSet<Reserva> Reservas { get; set; }
+
         public static string DbPath
         {
             get
@@ -49,6 +51,18 @@ namespace Hotelia.Data
                 .HasOne(e => e.Huesped)
                 .WithMany()
                 .HasForeignKey(e => e.HuespedId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reserva>()
+                .HasOne(r => r.Habitacion)
+                .WithMany()
+                .HasForeignKey(r => r.HabitacionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reserva>()
+                .HasOne(r => r.Huesped)
+                .WithMany()
+                .HasForeignKey(r => r.HuespedId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
 

@@ -13,16 +13,11 @@ namespace Hotelia
 {
     public partial class MainWindow : Window
     {
-        private const string TipoSencilla = "Sencilla";
-        private const string TipoDoble = "Doble";
-        private const string TipoSuite = "Suite";
-        private const string EstadoDisponible = "Disponible";
-        private const string EstadoOcupada = "Ocupada";
-        private const string EstadoLimpieza = "Limpieza";
-
         private readonly Brush colorDisponible = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
         private readonly Brush colorOcupada = new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6));
         private readonly Brush colorLimpieza = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
+        private readonly Brush colorReservada = new SolidColorBrush(Color.FromRgb(0x8B, 0x5C, 0xF6));
+        private readonly Brush colorInactiva = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
 
         private int habitacionEditandoId = 0;
         private int huespedEditandoId = 0;
@@ -36,9 +31,9 @@ namespace Hotelia
                 db.Inicializar();
             }
 
-            habTipo.ItemsSource = new[] { TipoSencilla, TipoDoble, TipoSuite };
+            habTipo.ItemsSource = new[] { Constants.TipoSencilla, Constants.TipoDoble, Constants.TipoSuite };
             habTipo.SelectedIndex = 0;
-            habEstado.ItemsSource = new[] { EstadoDisponible, EstadoOcupada, EstadoLimpieza };
+            habEstado.ItemsSource = new[] { Constants.EstadoDisponible, Constants.EstadoOcupada, Constants.EstadoLimpieza, Constants.EstadoReservada };
             habEstado.SelectedIndex = 0;
 
             comboHabitacion.SelectionChanged += ComboHabitacionSelectionChanged;
@@ -100,12 +95,24 @@ namespace Hotelia
 
         private void ActivarNav(Button activo)
         {
-            var botones = new[] { navTablero, navCheckIn, navHabitaciones, navHuespedes };
+            var botones = new[] { navTablero, navCheckIn, navHabitaciones, navHuespedes, navReservas };
 
             foreach (var boton in botones)
             {
                 boton.Style = (boton == activo) ? (Style)FindResource("NavButtonActive") : (Style)FindResource("NavButton");
             }
+        }
+
+        private void MostrarVistaReservas()
+        {
+            ActivarNav(navReservas);
+            tableroView.Visibility = Visibility.Collapsed;
+            checkInView.Visibility = Visibility.Collapsed;
+            habitacionesView.Visibility = Visibility.Collapsed;
+            huespedesView.Visibility = Visibility.Collapsed;
+            reservasView.Visibility = Visibility.Visible;
+            CargarReservasCombos();
+            RefreshReservas();
         }
 
         private void NavTableroClick(object sender, RoutedEventArgs e)
@@ -128,6 +135,11 @@ namespace Hotelia
             MostrarVistaHuespedes();
         }
 
+        private void NavReservasClick(object sender, RoutedEventArgs e)
+        {
+            MostrarVistaReservas();
+        }
+
         private void ComboHabitacionSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ActualizarTotalCheckIn();
@@ -143,15 +155,95 @@ namespace Hotelia
             ActualizarTotalCheckIn();
         }
 
+        // ---------- Utilidades ----------
+        private int? LeerNoches()
+        {
+            if (int.TryParse(txtNoches.Text, out var noches) && noches >= 1)
+            {
+                return noches;
+            }
+
+            return null;
+        }
+
+        private void ActualizarTotalCheckIn()
+        {
+            var precio = 0m;
+
+            if (comboHabitacion.SelectedItem is ComboHabItem habitacionItem)
+            {
+                using var db = new HotelDbContext();
+                var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == habitacionItem.Id);
+
+                if (habitacion != null)
+                {
+                    precio = habitacion.PrecioPorNoche;
+                }
+            }
+
+            var noches = LeerNoches() ?? 1;
+            lblTotal.Text = "$" + (precio * noches).ToString("0.00");
+        }
+
+        private Brush ColorParaEstado(string estado)
+        {
+            if (estado == Constants.EstadoDisponible)
+            {
+                return colorDisponible;
+            }
+
+            if (estado == Constants.EstadoOcupada)
+            {
+                return colorOcupada;
+            }
+
+            if (estado == Constants.EstadoLimpieza)
+            {
+                return colorLimpieza;
+            }
+
+            if (estado == Constants.EstadoReservada)
+            {
+                return colorReservada;
+            }
+
+            return colorInactiva;
+        }
+
+        private void CrearHuespedDesdeDialogo(out int id)
+        {
+            id = 0;
+            var dialogo = DialogoEntrada.Mostrar(this, "Nuevo huesped");
+
+            if (dialogo == null)
+            {
+                return;
+            }
+
+            using var db = new HotelDbContext();
+            var huesped = new Huesped
+            {
+                NombreCompleto = dialogo.Nombre,
+                Telefono = dialogo.Telefono,
+                DocumentoIdentidad = dialogo.Documento,
+                Notas = dialogo.Notas,
+                Activo = true
+            };
+
+            db.Huespedes.Add(huesped);
+            db.SaveChanges();
+            id = huesped.Id;
+        }
+
         // ---------- Tablero ----------
         private void RefreshTablero()
         {
             using var db = new HotelDbContext();
             var habitaciones = db.Habitaciones.OrderBy(h => h.Numero).ToList();
-            var estancias = db.Estancias.ToList();
-            var disponibles = habitaciones.Count(h => h.Estado == EstadoDisponible);
-            var ocupadas = habitaciones.Count(h => h.Estado == EstadoOcupada);
-            var limpieza = habitaciones.Count(h => h.Estado == EstadoLimpieza);
+            var estancias = db.Estancias.Include(e => e.Huesped).ToList();
+            var disponibles = habitaciones.Count(h => h.Estado == Constants.EstadoDisponible);
+            var ocupadas = habitaciones.Count(h => h.Estado == Constants.EstadoOcupada);
+            var limpieza = habitaciones.Count(h => h.Estado == Constants.EstadoLimpieza);
             var hoy = DateTime.Today;
             var ingresos = estancias
                 .Where(e => e.FechaSalidaReal.HasValue && e.FechaSalidaReal.Value.Date == hoy)
@@ -160,6 +252,8 @@ namespace Hotelia
             counterDisponibles.Text = disponibles.ToString();
             counterOcupadas.Text = ocupadas.ToString();
             counterLimpieza.Text = limpieza.ToString();
+            var reservadas = habitaciones.Count(h => h.Estado == Constants.EstadoReservada);
+            counterReservadas.Text = reservadas.ToString();
             counterIngresos.Text = "$" + ingresos.ToString("0.00");
 
             var cards = habitaciones.Select(h => new HabitacionCard
@@ -167,34 +261,21 @@ namespace Hotelia
                 Id = h.Id,
                 Numero = h.Numero,
                 Tipo = h.Tipo,
-                PrecioPorNoche = h.PrecioPorNoche,
                 Estado = h.Estado,
                 PrecioTexto = "$" + h.PrecioPorNoche.ToString("0.00") + " / noche",
                 EstadoColor = ColorParaEstado(h.Estado),
-                EsLimpieza = h.Estado == EstadoLimpieza
+                EsLimpieza = h.Estado == Constants.EstadoLimpieza,
+                HuespedNombre = estancias
+                    .Where(e => e.Activa && e.HabitacionId == h.Id)
+                    .Select(e => e.Huesped.NombreCompleto)
+                    .FirstOrDefault() ?? string.Empty,
+                SalidaTexto = estancias
+                    .Where(e => e.Activa && e.HabitacionId == h.Id)
+                    .Select(e => e.FechaSalidaPrevista.ToString("dd/MM/yyyy"))
+                    .FirstOrDefault() ?? string.Empty
             }).ToList();
 
             tableroItems.ItemsSource = cards;
-        }
-
-        private Brush ColorParaEstado(string estado)
-        {
-            if (estado == EstadoDisponible)
-            {
-                return colorDisponible;
-            }
-
-            if (estado == EstadoOcupada)
-            {
-                return colorOcupada;
-            }
-
-            if (estado == EstadoLimpieza)
-            {
-                return colorLimpieza;
-            }
-
-            return Brushes.Gray;
         }
 
         private void BtnLiberarClick(object sender, RoutedEventArgs e)
@@ -216,7 +297,7 @@ namespace Hotelia
 
             if (habitacion != null)
             {
-                habitacion.Estado = EstadoDisponible;
+                habitacion.Estado = Constants.EstadoDisponible;
                 db.SaveChanges();
             }
 
@@ -228,6 +309,7 @@ namespace Hotelia
         {
             using var db = new HotelDbContext();
             var items = db.Huespedes
+                .Where(h => h.Activo)
                 .OrderBy(h => h.NombreCompleto)
                 .Select(h => new ComboHuespedItem { Id = h.Id, Display = h.NombreCompleto })
                 .ToList();
@@ -240,7 +322,7 @@ namespace Hotelia
         {
             using var db = new HotelDbContext();
             var items = db.Habitaciones
-                .Where(h => h.Estado == EstadoDisponible)
+                .Where(h => h.Estado == Constants.EstadoDisponible)
                 .OrderBy(h => h.Numero)
                 .Select(h => new ComboHabItem { Id = h.Id, Display = h.Numero + " - " + h.Tipo + " ($" + h.PrecioPorNoche.ToString("0.00") + ")" })
                 .ToList();
@@ -249,36 +331,15 @@ namespace Hotelia
             comboHabitacion.SelectedIndex = -1;
         }
 
-        private void ActualizarTotalCheckIn()
+        private void BtnNuevoHuespedCheckInClick(object sender, RoutedEventArgs e)
         {
-            var precio = 0m;
+            CrearHuespedDesdeDialogo(out var id);
 
-            if (comboHabitacion.SelectedItem is ComboHabItem habitacionItem)
+            if (id != 0)
             {
-                using var db = new HotelDbContext();
-                var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == habitacionItem.Id);
-
-                if (habitacion != null)
-                {
-                    precio = habitacion.PrecioPorNoche;
-                }
+                CargarHuespedesCombo();
             }
-
-            var noches = 1;
-
-            if (!int.TryParse(txtNoches.Text, out var nochesLeidas) || nochesLeidas < 1)
-            {
-                noches = 1;
-            }
-            else
-            {
-                noches = nochesLeidas;
-            }
-
-            lblTotal.Text = "$" + (precio * noches).ToString("0.00");
         }
-
-
 
         private void BtnCheckInClick(object sender, RoutedEventArgs e)
         {
@@ -288,18 +349,14 @@ namespace Hotelia
                 return;
             }
 
-            var noches = 1;
+            var noches = LeerNoches();
 
-            if (!int.TryParse(txtNoches.Text, out var nochesLeidas) || nochesLeidas < 1)
+            if (noches == null)
             {
-                noches = 1;
-            }
-            else
-            {
-                noches = nochesLeidas;
+                DialogoMensaje.Informar(this, "Hotelia", "Indique un numero de noches valido (1 o mas).", TipoIcono.Aviso);
+                return;
             }
 
-            using var db = new HotelDbContext();
             var huespedId = 0;
 
             if (comboHuesped.SelectedItem is ComboHuespedItem huespedSeleccionado)
@@ -308,10 +365,11 @@ namespace Hotelia
             }
             else
             {
-                DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped (use la vista Huespedes para registrar uno nuevo).", TipoIcono.Aviso);
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped o cree uno nuevo.", TipoIcono.Aviso);
                 return;
             }
 
+            using var db = new HotelDbContext();
             var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == habitacionItem.Id);
 
             if (habitacion == null)
@@ -320,7 +378,7 @@ namespace Hotelia
                 return;
             }
 
-            if (habitacion.Estado != EstadoDisponible)
+            if (habitacion.Estado != Constants.EstadoDisponible)
             {
                 DialogoMensaje.Informar(this, "Hotelia", "La habitacion ya no esta disponible.", TipoIcono.Aviso);
                 return;
@@ -332,17 +390,17 @@ namespace Hotelia
                 HabitacionId = habitacion.Id,
                 HuespedId = huespedId,
                 FechaEntrada = ahora,
-                FechaSalidaPrevista = ahora.AddDays(noches),
+                FechaSalidaPrevista = ahora.AddDays(noches.Value),
                 FechaSalidaReal = null,
-                Noches = noches,
-                TotalPagado = habitacion.PrecioPorNoche * noches,
+                Noches = noches.Value,
+                TotalPagado = habitacion.PrecioPorNoche * noches.Value,
                 Activa = true
             };
 
-            habitacion.Estado = EstadoOcupada;
+            habitacion.Estado = Constants.EstadoOcupada;
             db.Estancias.Add(estancia);
             db.SaveChanges();
-            DialogoMensaje.Informar(this, "Hotelia", "Check-In registrado: habitacion " + habitacion.Numero + " por " + noches + " noche(s).", TipoIcono.Informacion);
+            DialogoMensaje.Informar(this, "Hotelia", "Check-In registrado: habitacion " + habitacion.Numero + " por " + noches.Value + " noche(s).", TipoIcono.Informacion);
             LimpiarFormularioCheckIn();
             CargarHuespedesCombo();
             CargarHabitacionesCombo();
@@ -371,7 +429,8 @@ namespace Hotelia
                     FechaEntradaTexto = e.FechaEntrada.ToString("dd/MM/yyyy"),
                     FechaSalidaTexto = e.FechaSalidaPrevista.ToString("dd/MM/yyyy"),
                     Noches = e.Noches,
-                    TotalTexto = "$" + e.TotalPagado.ToString("0.00")
+                    TotalTexto = "$" + e.TotalPagado.ToString("0.00"),
+                    Vencida = e.FechaSalidaPrevista < DateTime.Today
                 })
                 .ToList();
 
@@ -400,13 +459,211 @@ namespace Hotelia
                 return;
             }
 
-            estancia.FechaSalidaReal = DateTime.Now;
+            var ahora = DateTime.Now;
+            var nochesExtras = 0;
+
+            if (estancia.FechaSalidaPrevista.Date < ahora.Date)
+            {
+                nochesExtras = (int)(ahora.Date - estancia.FechaSalidaPrevista.Date).Days;
+            }
+
+            if (nochesExtras > 0)
+            {
+                var precio = estancia.Habitacion != null ? estancia.Habitacion.PrecioPorNoche : 0m;
+                var recargo = precio * nochesExtras;
+                var respuesta = DialogoMensaje.Confirmar(this, "Hotelia", "La estancia supero la fecha prevista en " + nochesExtras + " noche(s). Se agregara un cargo de $" + recargo.ToString("0.00") + ". Desea aplicarlo?");
+                if (respuesta == true)
+                {
+                    estancia.TotalPagado += recargo;
+                }
+            }
+
+            estancia.FechaSalidaReal = ahora;
             estancia.Activa = false;
-            estancia.Habitacion?.Estado = EstadoLimpieza;
+            estancia.Habitacion?.Estado = Constants.EstadoLimpieza;
             db.SaveChanges();
             CargarHabitacionesCombo();
             ActualizarTotalCheckIn();
             RefreshEstancias();
+        }
+
+        // ---------- Reservas ----------
+        private void CargarReservasCombos()
+        {
+            using var db = new HotelDbContext();
+            var habItems = db.Habitaciones
+                .Where(h => h.Estado == Constants.EstadoDisponible || h.Estado == Constants.EstadoReservada)
+                .OrderBy(h => h.Numero)
+                .Select(h => new ComboHabItem { Id = h.Id, Display = h.Numero + " - " + h.Tipo + " ($" + h.PrecioPorNoche.ToString("0.00") + ")" })
+                .ToList();
+            comboReservaHabitacion.ItemsSource = habItems;
+            comboReservaHabitacion.SelectedIndex = -1;
+
+            var huespedItems = db.Huespedes
+                .Where(h => h.Activo)
+                .OrderBy(h => h.NombreCompleto)
+                .Select(h => new ComboHuespedItem { Id = h.Id, Display = h.NombreCompleto })
+                .ToList();
+            comboReservaHuesped.ItemsSource = huespedItems;
+            comboReservaHuesped.SelectedIndex = -1;
+        }
+
+        private void RefreshReservas()
+        {
+            using var db = new HotelDbContext();
+            var rows = db.Reservas
+                .OrderBy(r => r.FechaEntrada)
+                .Select(r => new ReservaRow
+                {
+                    Id = r.Id,
+                    Numero = r.Habitacion.Numero,
+                    HuespedNombre = r.Huesped.NombreCompleto,
+                    FechaEntradaTexto = r.FechaEntrada.ToString("dd/MM/yyyy"),
+                    Noches = r.Noches,
+                    TotalTexto = "$" + r.TotalReservado.ToString("0.00")
+                })
+                .ToList();
+            gridReservas.ItemsSource = rows;
+        }
+
+        private void BtnGuardarReservaClick(object sender, RoutedEventArgs e)
+        {
+            if (comboReservaHabitacion.SelectedItem is not ComboHabItem habitacionItem)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione una habitacion para reservar.", TipoIcono.Aviso);
+                return;
+            }
+
+            var huespedId = 0;
+            if (comboReservaHuesped.SelectedItem is ComboHuespedItem huespedItem)
+            {
+                huespedId = huespedItem.Id;
+            }
+            else
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped para la reserva.", TipoIcono.Aviso);
+                return;
+            }
+
+            if (!DateTime.TryParse(fechaReserva.Text, out var fechaEntrada))
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Indique una fecha de entrada valida (dd/mm/aaaa).", TipoIcono.Aviso);
+                return;
+            }
+
+            var noches = 0;
+            if (!int.TryParse(txtReservaNoches.Text, out noches) || noches < 1)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Indique un numero de noches valido (1 o mas).", TipoIcono.Aviso);
+                return;
+            }
+
+            using var db = new HotelDbContext();
+            var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == habitacionItem.Id);
+            if (habitacion == null)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "La habitacion seleccionada no existe.", TipoIcono.Aviso);
+                return;
+            }
+            if (habitacion.Estado != Constants.EstadoDisponible && habitacion.Estado != Constants.EstadoReservada)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "La habitacion seleccionada no esta disponible para reservar.", TipoIcono.Aviso);
+                return;
+            }
+            var total = habitacion.PrecioPorNoche * noches;
+            db.Reservas.Add(new Reserva
+            {
+                HabitacionId = habitacion.Id,
+                HuespedId = huespedId,
+                FechaEntrada = fechaEntrada,
+                Noches = noches,
+                TotalReservado = total
+            });
+            habitacion.Estado = Constants.EstadoReservada;
+            db.SaveChanges();
+            DialogoMensaje.Informar(this, "Hotelia", "Reserva registrada: habitacion " + habitacion.Numero + " por " + noches + " noche(s).", TipoIcono.Informacion);
+            LimpiarFormularioReserva();
+            CargarReservasCombos();
+            RefreshReservas();
+        }
+
+        private void LimpiarFormularioReserva()
+        {
+            comboReservaHabitacion.SelectedIndex = -1;
+            comboReservaHuesped.SelectedIndex = -1;
+            fechaReserva.Text = DateTime.Today.ToString("dd/MM/yyyy");
+            txtReservaNoches.Text = "1";
+        }
+
+        private void BtnCancelarReservaClick(object sender, RoutedEventArgs e)
+        {
+            if (gridReservas.SelectedItem is not ReservaRow row)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione una reserva para cancelar.", TipoIcono.Aviso);
+                return;
+            }
+
+            var respuesta = DialogoMensaje.Confirmar(this, "Hotelia", "Cancelar la reserva seleccionada? La habitacion quedara disponible.");
+            if (respuesta != true)
+            {
+                return;
+            }
+
+            using var db = new HotelDbContext();
+            var reserva = db.Reservas.FirstOrDefault(r => r.Id == row.Id);
+            if (reserva != null)
+            {
+                var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == reserva.HabitacionId);
+                db.Reservas.Remove(reserva);
+                if (habitacion != null && habitacion.Estado == Constants.EstadoReservada)
+                {
+                    habitacion.Estado = Constants.EstadoDisponible;
+                }
+                db.SaveChanges();
+            }
+            RefreshReservas();
+            CargarReservasCombos();
+        }
+
+        private void BtnConfirmarReservaClick(object sender, RoutedEventArgs e)
+        {
+            if (gridReservas.SelectedItem is not ReservaRow row)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione una reserva para confirmar.", TipoIcono.Aviso);
+                return;
+            }
+
+            using var db = new HotelDbContext();
+            var reserva = db.Reservas.FirstOrDefault(r => r.Id == row.Id);
+            if (reserva == null)
+            {
+                return;
+            }
+            var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == reserva.HabitacionId);
+            if (habitacion == null || habitacion.Estado != Constants.EstadoReservada)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "La habitacion de la reserva ya no esta reservada.", TipoIcono.Aviso);
+                return;
+            }
+            var ahora = DateTime.Now;
+            var estancia = new Estancia
+            {
+                HabitacionId = habitacion.Id,
+                HuespedId = reserva.HuespedId,
+                FechaEntrada = ahora,
+                FechaSalidaPrevista = ahora.AddDays(reserva.Noches),
+                FechaSalidaReal = null,
+                Noches = reserva.Noches,
+                TotalPagado = reserva.TotalReservado,
+                Activa = true
+            };
+            habitacion.Estado = Constants.EstadoOcupada;
+            db.Estancias.Add(estancia);
+            db.Reservas.Remove(reserva);
+            db.SaveChanges();
+            DialogoMensaje.Informar(this, "Hotelia", "Reserva confirmada: habitacion " + habitacion.Numero + " en check-in.", TipoIcono.Informacion);
+            CargarReservasCombos();
+            RefreshReservas();
         }
 
         // ---------- Habitaciones ----------
@@ -467,8 +724,8 @@ namespace Hotelia
                 return;
             }
 
-            var tipo = habTipo.SelectedItem as string ?? TipoSencilla;
-            var estado = habEstado.SelectedItem as string ?? EstadoDisponible;
+            var tipo = habTipo.SelectedItem as string ?? Constants.TipoSencilla;
+            var estado = habEstado.SelectedItem as string ?? Constants.EstadoDisponible;
             using var db = new HotelDbContext();
 
             if (habitacionEditandoId == 0)
@@ -575,7 +832,8 @@ namespace Hotelia
                     NombreCompleto = h.NombreCompleto,
                     Telefono = h.Telefono,
                     DocumentoIdentidad = h.DocumentoIdentidad,
-                    Notas = h.Notas
+                    Notas = h.Notas,
+                    EstadoTexto = h.Activo ? "Activo" : "Inactivo"
                 })
                 .ToList();
 
@@ -594,6 +852,7 @@ namespace Hotelia
             huespedTelefono.Text = string.Empty;
             huespedDocumento.Text = string.Empty;
             huespedNotas.Text = string.Empty;
+            chkHuespedActivo.IsChecked = true;
         }
 
         private void GridHuespedesSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -608,6 +867,7 @@ namespace Hotelia
             huespedTelefono.Text = row.Telefono;
             huespedDocumento.Text = row.DocumentoIdentidad;
             huespedNotas.Text = row.Notas;
+            chkHuespedActivo.IsChecked = row.EstadoTexto == "Activo";
         }
 
         private void BtnGuardarHuespedClick(object sender, RoutedEventArgs e)
@@ -623,6 +883,7 @@ namespace Hotelia
             var telefono = huespedTelefono.Text.Trim();
             var documento = huespedDocumento.Text.Trim();
             var notas = huespedNotas.Text.Trim();
+            var activo = chkHuespedActivo.IsChecked == true;
             using var db = new HotelDbContext();
 
             if (huespedEditandoId == 0)
@@ -632,7 +893,8 @@ namespace Hotelia
                     NombreCompleto = nombre,
                     Telefono = telefono,
                     DocumentoIdentidad = documento,
-                    Notas = notas
+                    Notas = notas,
+                    Activo = activo
                 });
             }
             else
@@ -648,6 +910,7 @@ namespace Hotelia
                 huesped.Telefono = telefono;
                 huesped.DocumentoIdentidad = documento;
                 huesped.Notas = notas;
+                huesped.Activo = activo;
             }
 
             db.SaveChanges();
@@ -686,7 +949,7 @@ namespace Hotelia
 
                 if (tieneEstancias)
                 {
-                    DialogoMensaje.Informar(this, "Hotelia", "No se puede eliminar porque tiene estancias asociadas.", TipoIcono.Aviso);
+                    DialogoMensaje.Informar(this, "Hotelia", "No se puede eliminar porque tiene estancias asociadas. Marque el huesped como inactivo si no quiere usarlo mas.", TipoIcono.Aviso);
                     return;
                 }
 

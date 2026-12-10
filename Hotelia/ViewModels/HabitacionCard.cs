@@ -10,11 +10,13 @@ namespace Hotelia.ViewModels
 
         public string Tipo { get; set; } = string.Empty;
 
-        public decimal PrecioPorNoche { get; set; }
-
         public string Estado { get; set; } = string.Empty;
 
         public string PrecioTexto { get; set; } = string.Empty;
+
+        public string HuespedNombre { get; set; } = string.Empty;
+
+        public string SalidaTexto { get; set; } = string.Empty;
 
         public Brush EstadoColor { get; set; } = Brushes.Gray;
 
