@@ -49,6 +49,7 @@ namespace Hotelia.Views
         {
             lblTitulo.Text = titulo;
             lblMensaje.Text = mensaje;
+
             var (color, simbolo) = EstiloParaTipo(tipo);
             bdIcono.Background = color;
             txtIcono.Text = simbolo;
@@ -109,19 +110,30 @@ namespace Hotelia.Views
             Close();
         }
 
+        private static readonly Brush colorAviso = CrearBrush(0xF5, 0x9E, 0x0B);
+
+        private static readonly Brush colorInfo = CrearBrush(0x3B, 0x82, 0xF6);
+
+        private static Brush CrearBrush(byte rojo, byte verde, byte azul)
+        {
+            var brush = new SolidColorBrush(Color.FromRgb(rojo, verde, azul));
+            brush.Freeze();
+            return brush;
+        }
+
         private (Brush, string) EstiloParaTipo(TipoIcono tipo)
         {
             if (tipo == TipoIcono.Aviso)
             {
-                return (new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)), "!");
+                return (colorAviso, "!");
             }
 
             if (tipo == TipoIcono.Pregunta)
             {
-                return (new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6)), "?");
+                return (colorInfo, "?");
             }
 
-            return (new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6)), "i");
+            return (colorInfo, "i");
         }
     }
 }

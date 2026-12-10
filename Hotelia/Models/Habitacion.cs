@@ -10,6 +10,6 @@ namespace Hotelia.Models
 
         public decimal PrecioPorNoche { get; set; }
 
-        public string Estado { get; set; } = "Disponible";
+        public string Estado { get; set; } = Constants.EstadoDisponible;
     }
 }

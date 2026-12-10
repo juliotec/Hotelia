@@ -73,14 +73,14 @@ namespace Hotelia.Data
             if (!Habitaciones.Any())
             {
                 Habitaciones.AddRange(
-                    new Habitacion { Numero = "101", Tipo = "Sencilla", PrecioPorNoche = 50m, Estado = "Disponible" },
-                    new Habitacion { Numero = "102", Tipo = "Sencilla", PrecioPorNoche = 55m, Estado = "Disponible" },
-                    new Habitacion { Numero = "103", Tipo = "Sencilla", PrecioPorNoche = 50m, Estado = "Disponible" },
-                    new Habitacion { Numero = "201", Tipo = "Doble", PrecioPorNoche = 80m, Estado = "Disponible" },
-                    new Habitacion { Numero = "202", Tipo = "Doble", PrecioPorNoche = 85m, Estado = "Disponible" },
-                    new Habitacion { Numero = "203", Tipo = "Doble", PrecioPorNoche = 80m, Estado = "Disponible" },
-                    new Habitacion { Numero = "301", Tipo = "Suite", PrecioPorNoche = 120m, Estado = "Disponible" },
-                    new Habitacion { Numero = "302", Tipo = "Suite", PrecioPorNoche = 150m, Estado = "Disponible" }
+                    new Habitacion { Numero = "101", Tipo = Constants.TipoSencilla, PrecioPorNoche = 50m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "102", Tipo = Constants.TipoSencilla, PrecioPorNoche = 55m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "103", Tipo = Constants.TipoSencilla, PrecioPorNoche = 50m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "201", Tipo = Constants.TipoDoble, PrecioPorNoche = 80m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "202", Tipo = Constants.TipoDoble, PrecioPorNoche = 85m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "203", Tipo = Constants.TipoDoble, PrecioPorNoche = 80m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "301", Tipo = Constants.TipoSuite, PrecioPorNoche = 120m, Estado = Constants.EstadoDisponible },
+                    new Habitacion { Numero = "302", Tipo = Constants.TipoSuite, PrecioPorNoche = 150m, Estado = Constants.EstadoDisponible }
                 );
 
                 SaveChanges();

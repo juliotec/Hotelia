@@ -13,11 +13,18 @@ namespace Hotelia
 {
     public partial class MainWindow : Window
     {
-        private readonly Brush colorDisponible = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
-        private readonly Brush colorOcupada = new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6));
-        private readonly Brush colorLimpieza = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
-        private readonly Brush colorReservada = new SolidColorBrush(Color.FromRgb(0x8B, 0x5C, 0xF6));
-        private readonly Brush colorInactiva = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
+        private readonly Brush colorDisponible = CrearBrush(0x10, 0xB9, 0x81);
+        private readonly Brush colorOcupada = CrearBrush(0x3B, 0x82, 0xF6);
+        private readonly Brush colorLimpieza = CrearBrush(0xF5, 0x9E, 0x0B);
+        private readonly Brush colorReservada = CrearBrush(0x8B, 0x5C, 0xF6);
+        private readonly Brush colorInactiva = CrearBrush(0x9C, 0xA3, 0xAF);
+
+        private static Brush CrearBrush(byte rojo, byte verde, byte azul)
+        {
+            var brush = new SolidColorBrush(Color.FromRgb(rojo, verde, azul));
+            brush.Freeze();
+            return brush;
+        }
 
         private int habitacionEditandoId = 0;
         private int huespedEditandoId = 0;
@@ -100,10 +107,12 @@ namespace Hotelia
         private void ActivarNav(Button activo)
         {
             var botones = new[] { navTablero, navCheckIn, navHabitaciones, navHuespedes, navReservas };
+            var estiloActivo = (Style)FindResource("NavButtonActive");
+            var estiloNormal = (Style)FindResource("NavButton");
 
             foreach (var boton in botones)
             {
-                boton.Style = (boton == activo) ? (Style)FindResource("NavButtonActive") : (Style)FindResource("NavButton");
+                boton.Style = (boton == activo) ? estiloActivo : estiloNormal;
             }
         }
 
@@ -824,7 +833,7 @@ namespace Hotelia
 
             if (!string.IsNullOrWhiteSpace(filtro))
             {
-                query = query.Where(h => h.NombreCompleto.Contains(filtro) || h.Telefono.Contains(filtro));
+                query = query.Where(h => h.NombreCompleto.Contains(filtro) || (h.Telefono ?? string.Empty).Contains(filtro));
             }
 
             var rows = query

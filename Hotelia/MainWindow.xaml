@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:Hotelia"
         mc:Ignorable="d"
         Icon="hotelia.ico"
-        Title="Hotelia - Recepcion" Height="760" Width="1280" WindowStartupLocation="CenterScreen">
+        Title="Hotelia - Recepcion" Height="760" Width="1280" MinHeight="600" MinWidth="980" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <Style x:Key="NavButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
