@@ -53,6 +53,7 @@ namespace Hotelia
             tableroView.Visibility = Visibility.Visible;
             checkInView.Visibility = Visibility.Collapsed;
             habitacionesView.Visibility = Visibility.Collapsed;
+            reservasView.Visibility = Visibility.Collapsed;
             huespedesView.Visibility = Visibility.Collapsed;
             RefreshTablero();
         }
@@ -63,6 +64,7 @@ namespace Hotelia
             tableroView.Visibility = Visibility.Collapsed;
             checkInView.Visibility = Visibility.Visible;
             habitacionesView.Visibility = Visibility.Collapsed;
+            reservasView.Visibility = Visibility.Collapsed;
             huespedesView.Visibility = Visibility.Collapsed;
             CargarHuespedesCombo();
             CargarHabitacionesCombo();
@@ -76,6 +78,7 @@ namespace Hotelia
             tableroView.Visibility = Visibility.Collapsed;
             checkInView.Visibility = Visibility.Collapsed;
             habitacionesView.Visibility = Visibility.Visible;
+            reservasView.Visibility = Visibility.Collapsed;
             huespedesView.Visibility = Visibility.Collapsed;
             LimpiarFormularioHab();
             RefreshHabitaciones();
@@ -87,6 +90,7 @@ namespace Hotelia
             tableroView.Visibility = Visibility.Collapsed;
             checkInView.Visibility = Visibility.Collapsed;
             habitacionesView.Visibility = Visibility.Collapsed;
+            reservasView.Visibility = Visibility.Collapsed;
             huespedesView.Visibility = Visibility.Visible;
             LimpiarFormularioHuesped();
             RefreshHuespedes();
@@ -551,8 +555,7 @@ namespace Hotelia
                 return;
             }
 
-            var noches = 0;
-            if (!int.TryParse(txtReservaNoches.Text, out noches) || noches < 1)
+            if (!int.TryParse(txtReservaNoches.Text, out var noches) || noches < 1)
             {
                 DialogoMensaje.Informar(this, "Hotelia", "Indique un numero de noches valido (1 o mas).", TipoIcono.Aviso);
                 return;
