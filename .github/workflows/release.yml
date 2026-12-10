@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag / nombre del Release"
+        required: true
+        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -33,4 +38,6 @@ jobs:
       - name: Upload release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.version || github.ref_name }}
+          name: ${{ github.event.inputs.version || github.ref_name }}
           files: Hotelia-win-x64.zip
