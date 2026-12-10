@@ -316,7 +316,7 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="Reservas pendientes" FontSize="15" FontWeight="SemiBold" Foreground="#374151"/>
+                            <TextBlock Text="Reservas pendientes" FontSize="15" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center" Margin="0,0,14,0"/>
                             <Button x:Name="btnConfirmarReserva" Content="Confirmar (Check-In)" Style="{StaticResource PrimaryButton}" FontSize="13" Padding="14,7" Margin="0,0,10,0"
                                     Click="BtnConfirmarReservaClick"/>
                             <Button x:Name="btnCancelarReserva" Content="Cancelar reserva" Style="{StaticResource DangerButton}" FontSize="13" Padding="14,7"
