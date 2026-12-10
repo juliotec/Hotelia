@@ -25,10 +25,12 @@ namespace Hotelia
         private readonly Brush colorLimpieza = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
 
         private int habitacionEditandoId = 0;
+        private int huespedEditandoId = 0;
 
         public MainWindow()
         {
             InitializeComponent();
+
             using (var db = new HotelDbContext())
             {
                 db.Inicializar();
@@ -91,6 +93,7 @@ namespace Hotelia
             checkInView.Visibility = Visibility.Collapsed;
             habitacionesView.Visibility = Visibility.Collapsed;
             huespedesView.Visibility = Visibility.Visible;
+            LimpiarFormularioHuesped();
             RefreshHuespedes();
             RefreshHistorial();
         }
@@ -275,43 +278,7 @@ namespace Hotelia
             lblTotal.Text = "$" + (precio * noches).ToString("0.00");
         }
 
-        private void BtnNuevoHuespedClick(object sender, RoutedEventArgs e)
-        {
-            var nombre = txtHuespedNombre.Text.Trim();
 
-            if (string.IsNullOrWhiteSpace(nombre))
-            {
-                DialogoMensaje.Informar(this, "Hotelia", "Indique el nombre completo del nuevo huesped.", TipoIcono.Aviso);
-                return;
-            }
-
-            using var db = new HotelDbContext();
-            var nuevo = new Huesped
-            {
-                NombreCompleto = nombre,
-                Telefono = txtHuespedTelefono.Text.Trim(),
-                DocumentoIdentidad = txtHuespedDocumento.Text.Trim(),
-                Notas = txtHuespedNotas.Text.Trim()
-            };
-
-            db.Huespedes.Add(nuevo);
-            db.SaveChanges();
-            CargarHuespedesCombo();
-
-            var item = comboHuesped.Items.Cast<ComboHuespedItem>().FirstOrDefault(i => i.Id == nuevo.Id);
-
-            comboHuesped.SelectedItem = item;
-            LimpiarNuevoHuesped();
-            ActualizarTotalCheckIn();
-        }
-
-        private void LimpiarNuevoHuesped()
-        {
-            txtHuespedNombre.Text = string.Empty;
-            txtHuespedTelefono.Text = string.Empty;
-            txtHuespedDocumento.Text = string.Empty;
-            txtHuespedNotas.Text = string.Empty;
-        }
 
         private void BtnCheckInClick(object sender, RoutedEventArgs e)
         {
@@ -341,25 +308,8 @@ namespace Hotelia
             }
             else
             {
-                var nombre = txtHuespedNombre.Text.Trim();
-
-                if (string.IsNullOrWhiteSpace(nombre))
-                {
-                    DialogoMensaje.Informar(this, "Hotelia", "Elija un huesped existente o complete el nombre del nuevo.", TipoIcono.Aviso);
-                    return;
-                }
-
-                var nuevo = new Huesped
-                {
-                    NombreCompleto = nombre,
-                    Telefono = txtHuespedTelefono.Text.Trim(),
-                    DocumentoIdentidad = txtHuespedDocumento.Text.Trim(),
-                    Notas = txtHuespedNotas.Text.Trim()
-                };
-
-                db.Huespedes.Add(nuevo);
-                db.SaveChanges();
-                huespedId = nuevo.Id;
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped (use la vista Huespedes para registrar uno nuevo).", TipoIcono.Aviso);
+                return;
             }
 
             var habitacion = db.Habitaciones.FirstOrDefault(h => h.Id == habitacionItem.Id);
@@ -405,7 +355,6 @@ namespace Hotelia
             comboHabitacion.SelectedIndex = -1;
             comboHuesped.SelectedIndex = -1;
             txtNoches.Text = "1";
-            LimpiarNuevoHuesped();
         }
 
         private void RefreshEstancias()
@@ -635,6 +584,118 @@ namespace Hotelia
 
         private void TxtBuscarHuespedTextChanged(object sender, TextChangedEventArgs e)
         {
+            RefreshHuespedes();
+        }
+
+        private void LimpiarFormularioHuesped()
+        {
+            huespedEditandoId = 0;
+            huespedNombre.Text = string.Empty;
+            huespedTelefono.Text = string.Empty;
+            huespedDocumento.Text = string.Empty;
+            huespedNotas.Text = string.Empty;
+        }
+
+        private void GridHuespedesSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (gridHuespedes.SelectedItem is not HuespedRow row)
+            {
+                return;
+            }
+
+            huespedEditandoId = row.Id;
+            huespedNombre.Text = row.NombreCompleto;
+            huespedTelefono.Text = row.Telefono;
+            huespedDocumento.Text = row.DocumentoIdentidad;
+            huespedNotas.Text = row.Notas;
+        }
+
+        private void BtnGuardarHuespedClick(object sender, RoutedEventArgs e)
+        {
+            var nombre = huespedNombre.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(nombre))
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Indique el nombre completo del huesped.", TipoIcono.Aviso);
+                return;
+            }
+
+            var telefono = huespedTelefono.Text.Trim();
+            var documento = huespedDocumento.Text.Trim();
+            var notas = huespedNotas.Text.Trim();
+            using var db = new HotelDbContext();
+
+            if (huespedEditandoId == 0)
+            {
+                db.Huespedes.Add(new Huesped
+                {
+                    NombreCompleto = nombre,
+                    Telefono = telefono,
+                    DocumentoIdentidad = documento,
+                    Notas = notas
+                });
+            }
+            else
+            {
+                var huesped = db.Huespedes.FirstOrDefault(h => h.Id == huespedEditandoId);
+
+                if (huesped == null)
+                {
+                    return;
+                }
+
+                huesped.NombreCompleto = nombre;
+                huesped.Telefono = telefono;
+                huesped.DocumentoIdentidad = documento;
+                huesped.Notas = notas;
+            }
+
+            db.SaveChanges();
+            LimpiarFormularioHuesped();
+            gridHuespedes.SelectedIndex = -1;
+            RefreshHuespedes();
+        }
+
+        private void BtnCancelarHuespedClick(object sender, RoutedEventArgs e)
+        {
+            LimpiarFormularioHuesped();
+            gridHuespedes.SelectedIndex = -1;
+        }
+
+        private void BtnEliminarHuespedClick(object sender, RoutedEventArgs e)
+        {
+            if (huespedEditandoId == 0)
+            {
+                DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped para eliminar.", TipoIcono.Aviso);
+                return;
+            }
+
+            var respuesta = DialogoMensaje.Confirmar(this, "Hotelia", "Eliminar el huesped seleccionado? Esta accion no se puede deshacer.");
+
+            if (respuesta != true)
+            {
+                return;
+            }
+
+            using var db = new HotelDbContext();
+            var huesped = db.Huespedes.FirstOrDefault(h => h.Id == huespedEditandoId);
+
+            if (huesped != null)
+            {
+                var tieneEstancias = db.Estancias.Any(x => x.HuespedId == huesped.Id);
+
+                if (tieneEstancias)
+                {
+                    DialogoMensaje.Informar(this, "Hotelia", "No se puede eliminar porque tiene estancias asociadas.", TipoIcono.Aviso);
+                    return;
+                }
+
+                db.Huespedes.Remove(huesped);
+                db.SaveChanges();
+            }
+
+            LimpiarFormularioHuesped();
+            gridHuespedes.SelectedIndex = -1;
             RefreshHuespedes();
         }
 

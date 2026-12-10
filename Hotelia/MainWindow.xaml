@@ -212,16 +212,6 @@
                         <ComboBox x:Name="comboHabitacion" Style="{StaticResource FieldCombo}"/>
                         <TextBlock Text="Huesped" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
                         <ComboBox x:Name="comboHuesped" Style="{StaticResource FieldCombo}"/>
-                        <Button x:Name="btnNuevoHuesped" Content="+ Registrar nuevo huesped" Style="{StaticResource SecondaryButton}" FontSize="13" Padding="10,8" Margin="0,8,0,0"
-                                HorizontalAlignment="Left" Click="BtnNuevoHuespedClick"/>
-                        <TextBlock Text="Nombre completo" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
-                        <TextBox x:Name="txtHuespedNombre" Style="{StaticResource FieldBox}"/>
-                        <TextBlock Text="Telefono" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
-                        <TextBox x:Name="txtHuespedTelefono" Style="{StaticResource FieldBox}"/>
-                        <TextBlock Text="Documento de identidad" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
-                        <TextBox x:Name="txtHuespedDocumento" Style="{StaticResource FieldBox}"/>
-                        <TextBlock Text="Notas" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
-                        <TextBox x:Name="txtHuespedNotas" Style="{StaticResource FieldBox}" Height="54" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
                         <TextBlock Text="Numero de noches" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
                         <TextBox x:Name="txtNoches" Style="{StaticResource FieldBox}" Text="1"/>
                         <TextBlock Text="Total a pagar" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
@@ -324,6 +314,7 @@
             <Grid x:Name="huespedesView" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -331,7 +322,41 @@
                 <StackPanel Grid.Row="0" Margin="24,20,24,0">
                     <TextBlock Text="Huespedes e Historial" Style="{StaticResource SectionTitle}"/>
                 </StackPanel>
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="24,0,24,8">
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="24,14,24,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Nombre completo" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="huespedNombre" Style="{StaticResource FieldBox}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="Telefono" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="huespedTelefono" Style="{StaticResource FieldBox}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                            <TextBlock Text="Documento" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="huespedDocumento" Style="{StaticResource FieldBox}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Margin="10,0,0,0">
+                            <TextBlock Text="Notas" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="huespedNotas" Style="{StaticResource FieldBox}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" Margin="10,0,0,0" VerticalAlignment="Bottom">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="btnGuardarHuesped" Content="Guardar" Style="{StaticResource PrimaryButton}" Padding="18,8" Click="BtnGuardarHuespedClick"/>
+                                <Button x:Name="btnCancelarHuesped" Content="Cancelar" Style="{StaticResource SecondaryButton}" Padding="18,8" Margin="8,0,0,0" Click="BtnCancelarHuespedClick"/>
+                                <Button x:Name="btnEliminarHuesped" Content="Eliminar" Style="{StaticResource DangerButton}" Padding="18,8" Margin="8,0,0,0" Click="BtnEliminarHuespedClick"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="24,0,24,8">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -345,7 +370,7 @@
                         <DataGrid x:Name="gridHuespedes" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
                                   HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                   Background="White" RowBackground="#FAFAFA" AlternatingRowBackground="#F3F4F6"
-                                  FontSize="13">
+                                  FontSize="13" SelectionMode="Single" SelectionChanged="GridHuespedesSelectionChanged">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Nombre" Binding="{Binding NombreCompleto}" Width="*"/>
                                 <DataGridTextColumn Header="Telefono" Binding="{Binding Telefono}" Width="130"/>
@@ -355,8 +380,8 @@
                         </DataGrid>
                     </Grid>
                 </Border>
-                <TextBlock Grid.Row="2" Text="Historial de estancias" FontSize="15" FontWeight="SemiBold" Foreground="#374151" Margin="24,4,24,6"/>
-                <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="24,0,24,24">
+                <TextBlock Grid.Row="3" Text="Historial de estancias" FontSize="15" FontWeight="SemiBold" Foreground="#374151" Margin="24,4,24,6"/>
+                <Border Grid.Row="4" Style="{StaticResource CardBorder}" Margin="24,0,24,24">
                     <DataGrid x:Name="gridHistorial" AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                               Background="White" RowBackground="#FAFAFA" AlternatingRowBackground="#F3F4F6"
