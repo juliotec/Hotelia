@@ -12,7 +12,7 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
 
 ## 1. Start here & `progreso.md`
 - `progreso.md` is the durable memory (`Goal: ...`, `- [ ] Step N: ...`, exact paths/commands), read and written ONLY via Python in Temp (UTF-8 no BOM, CRLF).
-- At turn start, if `progreso.md` exists and matches the task, print it and resume from the first `- [ ]`; otherwise initialize it and start Step 1 immediately without asking (never draft code in thinking or emit plain-text status without a shell/powershell tool call in the same turn).
+- At turn start, if `progreso.md` exists and matches the task, print it and resume from the first `- [ ]`; otherwise initialize it and start Step 1 immediately without asking (never draft code in thinking or emit plain-text status without a terminal tool call in the same turn).
 - **ATOMIC COMPLETION RULE (NO EXCEPTIONS):** the Temp script that finishes Step N MUST end by replacing `- [ ] Step N:` with `- [x] Step N:` plus ` -> <summary <=10 words>` on that exact line (never in a separate turn/reply); format `- [x] Step 1: Crear modelos Hotel -> Modelos Habitacion y Reserva creados`.
 - Never advance with the previous step unchecked; after context pruning, read `progreso.md` first and trust `[x]` lines without re-running them unless a later step fails on them (on error, log it, adjust the remaining `[ ]` steps, max 2 retries; if still failing, stop and keep `progreso.md` on disk).
 - Delete `progreso.md` (ONLY that file, never Temp contents) via Python in Temp right before the final response once every step is `[x]`.
@@ -29,9 +29,11 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
 
 ## 3. Strict C# Code Style & Folder Architecture (MANDATORY)
 1. **Allman Braces Always (No Exceptions):** Every opening brace `{` MUST go on its own new line below the statement, and every closing brace `}` on its own line—even for single-line `if`, `else`, `for`, `foreach`, `while`, `using`, getters/setters, or single-line methods (no K&R same-line `{`, no single-line `if (...) return;`).
-2. **Variable Declarations & Blank Line Separation:**
-   - Always use `var` for local variable declarations whenever the type is clear or can be initialized.
-   - Variable declarations MUST ONLY be grouped with other variable declarations; ALWAYS leave at least one blank line between a block of variable declarations and any executable logic/statements (`if`, loops, method calls, `return`, etc.). Never glue variable declarations directly to logic lines.
+2. **Formatting & Blank Lines (Compact, Zero Interleaved Blank Lines):**
+   - Always use `var` for local variables when the type is apparent.
+   - Separate variable declaration blocks from executable statements with **1 blank line**.
+   - **NO blank lines between consecutive statements, `using` directives, XAML attributes/elements, properties, or immediately after `{` / before `}`** (blank lines are ONLY allowed between methods, classes, regions, or between a `var` declaration block and logic—never 2+ consecutive blank lines anywhere).
+   - Run `dotnet format whitespace` after editing C# files.
 3. **Naming Rules (Strict PascalCase / camelCase & Zero Consecutive Capitals):**
    - **NEVER put two consecutive uppercase letters in any identifier** (classes, methods, properties, fields, parameters, local variables, or XAML `x:Name`). Treat acronyms as normal capitalized words (e.g., use `DbContext`, `Id`, `Ui`, `Sql`, `Pdf`, `BtnCheckInClick` — NEVER `DBContext`, `ID`, `UI`, `SQL`, `PDF`).
    - **Methods & Events:** Strict `PascalCase` with **NO underscores `_`** anywhere in method names (e.g., `NavTableroClick`, `BtnCheckInClick`, `GridHabitacionesSelectionChanged` — NEVER `BtnCheckIn_Click` or `GridHabitaciones_SelectionChanged`; update XAML event attributes to match).
@@ -47,8 +49,9 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
      - `Views/` (if split into UserControls) and root for `App.xaml` / `MainWindow.xaml`.
 
 ## 4. Terminal, Fast Reading & Fast Python Editing
-- **Shell / PowerShell:** Both `shell` and `powershell` tools execute native PowerShell directly—never wrap commands in `cmd /c` and never leave detached background processes.
+- **Terminal execution:** The terminal/shell tool executes native PowerShell directly on Windows—never wrap commands in `cmd /c` and never leave detached background processes.
 - **Git hygiene:** Before any command that invokes `git`, clear VS environment leaks (`Remove-Item Env:GIT_CONFIG_* -ErrorAction Ignore`) and prepend PortableGit to PATH: `$env:PATH='C:\Julio\Agente\Tools\PortableGit\cmd;C:\Julio\Agente\Tools\PortableGit\usr\bin;' + $env:PATH`.
+- **GitHub Authentication (Local Only):** When pushing commits or tags to GitHub, read the GitHub token dynamically from `C:\Julio\Agente\Keys` inside a Temp Python script or transient PowerShell variable (never print the token to console/logs, never hardcode it in repo files, and always reset remote URLs back to clean HTTPS without credentials after pushing).
 - **No waiting/polling loops** and **no output filtering/redirection** (`Select-Object`, `Out-File`, `Tee-Object`) on build commands so progress is visible live.
 - **Token-saving bounded reads:** No read script may print more than **280 lines or 22,000 characters** to the console; process large files inside Python in Temp without dumping them. Before reading line ranges, locate targets first with a Python search script in Temp printing only `path:line | text` matches, then read only `+-20` lines around the match (up to 280 lines only for short files). Decode console/file reads as `utf-8-sig` to tolerate BOMs on Windows.
 - **Fast Python file creation & editing (via Temp):**
@@ -59,5 +62,5 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
   3. Verify the script size is `> 0` and run it with `python -I -u -X utf8` in the same terminal call:
      `if ((Get-Item path).Length -gt 0) { C:\Julio\Agente\Tools\Python\python.exe -I -u -X utf8 path }`
      If missing or 0 bytes, check once more before recreating; no output means it did not run—check the disk before saying it is done.
-  4. When modifying an existing file, edit one function, class, or XAML block at a time (never rewrite a whole existing long file blindly). Find each target anchor uniquely, read via `open(p, "rb").read().decode("utf-8-sig").splitlines()` (never raw `.replace("\r\n", "\n").split("\n")`, which leaves stray `\r` on `\r\r\n` lines), prepare `data = (...).encode("utf-8")` before `open(..., "wb")`, preserve exact line endings (`\r\n` CRLF for `progreso.md` and `.cs`/`.xaml` on Windows), and print every changed line in full.
+  4. When modifying an existing file, edit one target block at a time using unique text anchors. Always read with `text = open(p, "rb").read().decode("utf-8-sig").replace("\r\n", "\n")` and write with `open(p, "w", encoding="utf-8", newline="\r\n").write(text)` (NEVER call `.replace("\n", "\r\n")`, which doubles `\r` into blank lines).
   5. Before editing or refactoring any rule, guide, or note file (`.md`), copy the intact original to `C:\Julio\Desarrollo\Hotelia\Temp\bck_<filename>` and transform from that backup in one clean pass. Keep every Temp script small and focused on the current step; never slice or match files by hardcoded line numbers (use unique text anchors).
