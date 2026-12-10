@@ -1,7 +1,7 @@
-using System;
-using System.IO;
 using Hotelia.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.IO;
 using System.Linq;
 
 namespace Hotelia.Data
@@ -9,7 +9,9 @@ namespace Hotelia.Data
     public class HotelDbContext : DbContext
     {
         public DbSet<Habitacion> Habitaciones { get; set; }
+
         public DbSet<Huesped> Huespedes { get; set; }
+
         public DbSet<Estancia> Estancias { get; set; }
 
         public static string DbPath
@@ -66,6 +68,7 @@ namespace Hotelia.Data
                     new Habitacion { Numero = "301", Tipo = "Suite", PrecioPorNoche = 120m, Estado = "Disponible" },
                     new Habitacion { Numero = "302", Tipo = "Suite", PrecioPorNoche = 150m, Estado = "Disponible" }
                 );
+
                 SaveChanges();
             }
         }

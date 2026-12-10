@@ -50,9 +50,7 @@ namespace Hotelia.Views
         {
             lblTitulo.Text = titulo;
             lblMensaje.Text = mensaje;
-
             var (color, simbolo) = EstiloParaTipo(tipo);
-
             bdIcono.Background = color;
             txtIcono.Text = simbolo;
         }
@@ -90,7 +88,6 @@ namespace Hotelia.Views
             };
 
             botonSi.Click += BtnSiClick;
-
             panelBotones.Children.Add(botonNo);
             panelBotones.Children.Add(botonSi);
         }

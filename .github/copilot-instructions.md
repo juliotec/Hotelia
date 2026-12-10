@@ -28,25 +28,15 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
 - **Verification:** After creating or modifying `.cs` or `.xaml` files, verify compilation with `dotnet build` directly in PowerShell before marking the build/code step `[x]`. Never launch the GUI `.exe` yourself unless explicitly asked; let the user run and test the window.
 
 ## 3. Strict C# Code Style & Folder Architecture (MANDATORY)
-1. **Allman Braces Always (No Exceptions):** Every opening brace `{` MUST go on its own new line below the statement, and every closing brace `}` on its own line—even for single-line `if`, `else`, `for`, `foreach`, `while`, `using`, getters/setters, or single-line methods (no K&R same-line `{`, no single-line `if (...) return;`).
-2. **Formatting & Blank Lines (Compact, Zero Interleaved Blank Lines):**
-   - Always use `var` for local variables when the type is apparent.
-   - Separate variable declaration blocks from executable statements with **1 blank line**.
-   - **NO blank lines between consecutive statements, `using` directives, XAML attributes/elements, properties, or immediately after `{` / before `}`** (blank lines are ONLY allowed between methods, classes, regions, or between a `var` declaration block and logic—never 2+ consecutive blank lines anywhere).
-   - Run `dotnet format whitespace` after editing C# files.
-3. **Naming Rules (Strict PascalCase / camelCase & Zero Consecutive Capitals):**
-   - **NEVER put two consecutive uppercase letters in any identifier** (classes, methods, properties, fields, parameters, local variables, or XAML `x:Name`). Treat acronyms as normal capitalized words (e.g., use `DbContext`, `Id`, `Ui`, `Sql`, `Pdf`, `BtnCheckInClick` — NEVER `DBContext`, `ID`, `UI`, `SQL`, `PDF`).
-   - **Methods & Events:** Strict `PascalCase` with **NO underscores `_`** anywhere in method names (e.g., `NavTableroClick`, `BtnCheckInClick`, `GridHabitacionesSelectionChanged` — NEVER `BtnCheckIn_Click` or `GridHabitaciones_SelectionChanged`; update XAML event attributes to match).
-   - **Classes, Structs, Enums, Properties, Constants:** Strict `PascalCase` (no underscores, no consecutive capitals).
-   - **Local Variables & Parameters:** Strict `camelCase` (starting with lowercase, no underscores, no consecutive capitals; e.g., `habitacionId`, `totalPagado`).
-   - **Private Fields:** `camelCase` or `_camelCase` (no consecutive capitals).
+1. Always place `{` and `}` on their own separate line below the code, never on the same line, throughout the entire codebase.
+2. Always use `var`; consecutive `var` declarations have no blank lines between them, and any `var` block must be separated by 1 blank line from non-`var` statements both above (unless right after `{`) and below.
+3. **Naming Rules:**
+   - Never put two consecutive uppercase letters in any identifier.
+   - Methods, Events, Classes, Structs, Enums, Properties, Constants: `PascalCase` with no underscores `_`.
+   - Local Variables, Parameters, Private Fields: `camelCase` (or `_camelCase` for private fields).
 4. **One Class Per File & Clean Folder Structure:**
-   - Every class, record, enum, or view-model row/card MUST live in its own dedicated `.cs` file matching the exact class name (`ClassName.cs`). Never put multiple classes inside `MainWindow.xaml.cs` or share a file.
-   - Organize the project cleanly into logical folders matching namespaces:
-     - `Models/` (EF entities: `Habitacion.cs`, `Huesped.cs`, `Estancia.cs`)
-     - `Data/` (`HotelDbContext.cs`)
-     - `ViewModels/` or `Dtos/` (UI display models: `HabitacionCard.cs`, `EstanciaRow.cs`, `HabitacionRow.cs`, `HuespedRow.cs`, `HistorialRow.cs`, `ComboHuespedItem.cs`, `ComboHabItem.cs`)
-     - `Views/` (if split into UserControls) and root for `App.xaml` / `MainWindow.xaml`.
+   - Every class, record, enum, or view-model row/card in its own dedicated `.cs` file matching the exact class name (`ClassName.cs`).
+   - Folders: `Models/`, `Data/`, `ViewModels/`, `Views/`, and root for `App.xaml` / `MainWindow.xaml`.
 
 ## 4. Terminal, Fast Reading & Fast Python Editing
 - **Terminal execution:** The terminal/shell tool executes native PowerShell directly on Windows—never wrap commands in `cmd /c` and never leave detached background processes.
@@ -62,5 +52,5 @@ Never use the editor file tools (`create_file`, `edit_file`, `write_file`, `appl
   3. Verify the script size is `> 0` and run it with `python -I -u -X utf8` in the same terminal call:
      `if ((Get-Item path).Length -gt 0) { C:\Julio\Agente\Tools\Python\python.exe -I -u -X utf8 path }`
      If missing or 0 bytes, check once more before recreating; no output means it did not run—check the disk before saying it is done.
-  4. When modifying an existing file, edit one target block at a time using unique text anchors. Always read with `text = open(p, "rb").read().decode("utf-8-sig").replace("\r\n", "\n")` and write with `open(p, "w", encoding="utf-8", newline="\r\n").write(text)` (NEVER call `.replace("\n", "\r\n")`, which doubles `\r` into blank lines).
+  4. When modifying an existing file, edit one target block at a time using unique text anchors. Read via `lines = open(p, "rb").read().decode("utf-8-sig").splitlines()` (never raw `.replace("\r\n", "\n").split("\n")`, which leaves stray `\r` on `\r\r\n` lines) and prepare `data = ("\r\n".join(lines) + "\r\n").encode("utf-8")` before `open(p, "wb")` (never call `open(..., "wb")` until `bytes` are ready).
   5. Before editing or refactoring any rule, guide, or note file (`.md`), copy the intact original to `C:\Julio\Desarrollo\Hotelia\Temp\bck_<filename>` and transform from that backup in one clean pass. Keep every Temp script small and focused on the current step; never slice or match files by hardcoded line numbers (use unique text anchors).
