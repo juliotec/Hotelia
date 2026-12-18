@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Hotelia"
+        xmlns:views="clr-namespace:Hotelia.Views"
         mc:Ignorable="d"
         Icon="hotelia.ico"
         Title="Hotelia - Recepcion" Height="760" Width="1280" MinHeight="600" MinWidth="980" WindowStartupLocation="CenterScreen">
@@ -217,11 +218,7 @@
                         <TextBlock Text="Habitacion disponible" Style="{StaticResource FieldLabel}"/>
                         <ComboBox x:Name="comboHabitacion" Style="{StaticResource FieldCombo}"/>
                         <TextBlock Text="Huesped" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
-                        <StackPanel Orientation="Horizontal">
-                            <ComboBox x:Name="comboHuesped" Style="{StaticResource FieldCombo}" Width="300"/>
-                            <Button x:Name="btnNuevoHuespedCheckIn" Content="Nuevo" Style="{StaticResource SecondaryButton}" FontSize="13" Padding="12,7" Margin="8,0,0,0" VerticalAlignment="Bottom"
-                                    Click="BtnNuevoHuespedCheckInClick"/>
-                        </StackPanel>
+                        <views:ComboHuespedEditor x:Name="comboHuesped" HuespedSeleccionado="ComboHuespedSeleccionado" NuevoHuespedSolicitado="BtnNuevoHuespedCheckInClick"/>
                         <TextBlock Text="Numero de noches" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
                         <TextBox x:Name="txtNoches" Style="{StaticResource FieldBox}" Text="1"/>
                         <TextBlock Text="Total a pagar" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
@@ -294,7 +291,7 @@
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="10,0,0,0">
                             <TextBlock Text="Huesped" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox x:Name="comboReservaHuesped" Style="{StaticResource FieldCombo}"/>
+                            <views:ComboHuespedEditor x:Name="comboReservaHuesped" HuespedSeleccionado="ComboReservaHuespedSeleccionado" NuevoHuespedSolicitado="BtnNuevoHuespedReservaClick"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="10,0,0,0">
                             <TextBlock Text="Fecha entrada" Style="{StaticResource FieldLabel}"/>

@@ -44,7 +44,6 @@ namespace Hotelia
             habEstado.SelectedIndex = 0;
 
             comboHabitacion.SelectionChanged += ComboHabitacionSelectionChanged;
-            comboHuesped.SelectionChanged += ComboHuespedSelectionChanged;
             txtNoches.TextChanged += TxtNochesTextChanged;
 
             CargarHuespedesCombo();
@@ -158,7 +157,7 @@ namespace Hotelia
             ActualizarTotalCheckIn();
         }
 
-        private void ComboHuespedSelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void ComboHuespedSeleccionado(ComboHuespedItem item)
         {
             ActualizarTotalCheckIn();
         }
@@ -318,6 +317,16 @@ namespace Hotelia
         }
 
         // ---------- Check-In / Check-Out ----------
+        private void SeleccionarHuespedPorId(ComboHuespedEditor editor, int id)
+        {
+            var item = editor.TodosLosHuespedes.FirstOrDefault(h => h.Id == id);
+
+            if (item != null)
+            {
+                editor.HuespedSeleccionadoItem = item;
+            }
+        }
+
         private void CargarHuespedesCombo()
         {
             using var db = new HotelDbContext();
@@ -327,8 +336,7 @@ namespace Hotelia
                 .Select(h => new ComboHuespedItem { Id = h.Id, Display = h.NombreCompleto })
                 .ToList();
 
-            comboHuesped.ItemsSource = items;
-            comboHuesped.SelectedIndex = -1;
+            comboHuesped.TodosLosHuespedes = items;
         }
 
         private void CargarHabitacionesCombo()
@@ -344,13 +352,29 @@ namespace Hotelia
             comboHabitacion.SelectedIndex = -1;
         }
 
-        private void BtnNuevoHuespedCheckInClick(object sender, RoutedEventArgs e)
+        private void BtnNuevoHuespedCheckInClick()
         {
             CrearHuespedDesdeDialogo(out var id);
 
             if (id != 0)
             {
                 CargarHuespedesCombo();
+                SeleccionarHuespedPorId(comboHuesped, id);
+            }
+        }
+
+        private void ComboReservaHuespedSeleccionado(ComboHuespedItem item)
+        {
+        }
+
+        private void BtnNuevoHuespedReservaClick()
+        {
+            CrearHuespedDesdeDialogo(out var id);
+
+            if (id != 0)
+            {
+                CargarReservasCombos();
+                SeleccionarHuespedPorId(comboReservaHuesped, id);
             }
         }
 
@@ -370,13 +394,9 @@ namespace Hotelia
                 return;
             }
 
-            var huespedId = 0;
+            var huesped = comboHuesped.HuespedSeleccionadoItem;
 
-            if (comboHuesped.SelectedItem is ComboHuespedItem huespedSeleccionado)
-            {
-                huespedId = huespedSeleccionado.Id;
-            }
-            else
+            if (huesped == null)
             {
                 DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped o cree uno nuevo.", TipoIcono.Aviso);
                 return;
@@ -401,7 +421,7 @@ namespace Hotelia
             var estancia = new Estancia
             {
                 HabitacionId = habitacion.Id,
-                HuespedId = huespedId,
+                HuespedId = huesped.Id,
                 FechaEntrada = ahora,
                 FechaSalidaPrevista = ahora.AddDays(noches.Value),
                 FechaSalidaReal = null,
@@ -424,7 +444,7 @@ namespace Hotelia
         private void LimpiarFormularioCheckIn()
         {
             comboHabitacion.SelectedIndex = -1;
-            comboHuesped.SelectedIndex = -1;
+            comboHuesped.HuespedSeleccionadoItem = null;
             txtNoches.Text = "1";
         }
 
@@ -517,8 +537,7 @@ namespace Hotelia
                 .OrderBy(h => h.NombreCompleto)
                 .Select(h => new ComboHuespedItem { Id = h.Id, Display = h.NombreCompleto })
                 .ToList();
-            comboReservaHuesped.ItemsSource = huespedItems;
-            comboReservaHuesped.SelectedIndex = -1;
+            comboReservaHuesped.TodosLosHuespedes = huespedItems;
         }
 
         private void RefreshReservas()
@@ -547,12 +566,9 @@ namespace Hotelia
                 return;
             }
 
-            var huespedId = 0;
-            if (comboReservaHuesped.SelectedItem is ComboHuespedItem huespedItem)
-            {
-                huespedId = huespedItem.Id;
-            }
-            else
+            var huesped = comboReservaHuesped.HuespedSeleccionadoItem;
+
+            if (huesped == null)
             {
                 DialogoMensaje.Informar(this, "Hotelia", "Seleccione un huesped para la reserva.", TipoIcono.Aviso);
                 return;
@@ -586,7 +602,7 @@ namespace Hotelia
             db.Reservas.Add(new Reserva
             {
                 HabitacionId = habitacion.Id,
-                HuespedId = huespedId,
+                HuespedId = huesped.Id,
                 FechaEntrada = fechaEntrada,
                 Noches = noches,
                 TotalReservado = total
@@ -602,7 +618,7 @@ namespace Hotelia
         private void LimpiarFormularioReserva()
         {
             comboReservaHabitacion.SelectedIndex = -1;
-            comboReservaHuesped.SelectedIndex = -1;
+            comboReservaHuesped.HuespedSeleccionadoItem = null;
             fechaReserva.Text = DateTime.Today.ToString("dd/MM/yyyy");
             txtReservaNoches.Text = "1";
         }
