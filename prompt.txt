@@ -1,9 +1,7 @@
-Refactoriza todo el proyecto Hotelia en C:\Julio\Desarrollo\Hotelia para que cumpla al 100 % con la nueva sección "3. Strict C# Code Style & Folder Architecture" de .github/copilot-instructions.md:
-1. Extrae todas las clases auxiliares que quedaron dentro de MainWindow.xaml.cs (HabitacionCard, EstanciaRow, HabitacionRow, HuespedRow, HistorialRow, ComboHuespedItem, ComboHabItem) a archivos individuales en la carpeta ViewModels/ (una clase por archivo).
-2. Renombra todos los métodos y manejadores de eventos en MainWindow.xaml y MainWindow.xaml.cs para eliminar todos los guiones bajos (_) y usar PascalCase estricto sin dos mayúsculas seguidas (ej. NavTableroClick, BtnCheckInClick, GridHabitacionesSelectionChanged, etc.).
-3. Revisa todos los archivos .cs del proyecto (Models/, Data/, ViewModels/, App.xaml.cs, MainWindow.xaml.cs) para garantizar:
-   - Llaves Allman ({ y } siempre en su propia línea, incluso en if/else/foreach de una sola línea; sin if de una sola línea sin llaves).
-   - Uso obligatorio de var en todas las variables locales.
-   - Línea en blanco obligatoria separando cualquier bloque de declaraciones de variables del resto del código ejecutable.
-   - Cero nombres con dos mayúsculas consecutivas (ni en variables, parámetros, propiedades, métodos o clases).
-4. Ejecuta dotnet build y verifica que compile con 0 errores y 0 advertencias.
+Has lo siguiente:
+
+1. Vista Check-in: Al agregar un nuevo huésped, selecciónalo automáticamente en el combobox de huéspedes después de crearlo.
+2. Vista Reservas: Agrega el botón para crear un nuevo huésped y haz que, al crearse, también se seleccione automáticamente en el combobox de huéspedes.
+3. Todos los combobox de huéspedes: Agrega un cuadro de búsqueda en la parte superior que se active al abrir el combobox y filtre los huéspedes automáticamente conforme se escriben letras, sin necesidad de presionar un botón.
+4. Vista Check-in (Estancias activas): Revisa por qué desaparece el registro al hacer check-in; verifica si debe permanecer visible con la opción de check-out en lugar de desaparecer y aplica el cambio si corresponde.
+5. Hubo muchos cambios refactoriza todo si lo crees necesario vistas, logica, y demas archivos
