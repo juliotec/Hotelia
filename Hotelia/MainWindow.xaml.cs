@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -363,10 +364,6 @@ namespace Hotelia
             }
         }
 
-        private void ComboReservaHuespedSeleccionado(ComboHuespedItem item)
-        {
-        }
-
         private void BtnNuevoHuespedReservaClick()
         {
             CrearHuespedDesdeDialogo(out var id);
@@ -574,7 +571,7 @@ namespace Hotelia
                 return;
             }
 
-            if (!DateTime.TryParse(fechaReserva.Text, out var fechaEntrada))
+            if (!DateTime.TryParseExact(fechaReserva.Text, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var fechaEntrada))
             {
                 DialogoMensaje.Informar(this, "Hotelia", "Indique una fecha de entrada valida (dd/mm/aaaa).", TipoIcono.Aviso);
                 return;
@@ -974,7 +971,7 @@ namespace Hotelia
             }
         }
 
-private void BtnCancelarHuespedClick(object sender, RoutedEventArgs e)
+        private void BtnCancelarHuespedClick(object sender, RoutedEventArgs e)
         {
             LimpiarFormularioHuesped();
             gridHuespedes.SelectedIndex = -1;
