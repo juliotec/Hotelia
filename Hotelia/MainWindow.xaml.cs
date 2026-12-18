@@ -947,11 +947,32 @@ namespace Hotelia
             RefreshHuespedes();
         }
 
-private void BtnNuevoHuespedClick(object sender, RoutedEventArgs e)
-{
-    LimpiarFormularioHuesped();
-    gridHuespedes.SelectedIndex = -1;
-}
+        private void BtnNuevoHuespedClick(object sender, RoutedEventArgs e)
+        {
+            CrearHuespedDesdeDialogo(out var id);
+
+            if (id == 0)
+            {
+                return;
+            }
+
+            LimpiarFormularioHuesped();
+            RefreshHuespedes();
+
+            var filas = gridHuespedes.ItemsSource as System.Collections.IList;
+
+            if (filas != null)
+            {
+                foreach (var f in filas)
+                {
+                    if (f is HuespedRow fila && fila.Id == id)
+                    {
+                        gridHuespedes.SelectedItem = fila;
+                        break;
+                    }
+                }
+            }
+        }
 
 private void BtnCancelarHuespedClick(object sender, RoutedEventArgs e)
         {
