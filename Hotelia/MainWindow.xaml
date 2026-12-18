@@ -432,7 +432,7 @@
                                 <CheckBox x:Name="chkHuespedActivo" Content="Activo" FontSize="13" Foreground="#374151" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="btnGuardarHuesped" Content="Guardar" Style="{StaticResource PrimaryButton}" Padding="18,8" Click="BtnGuardarHuespedClick"/>
-                                    <Button x:Name="btnCancelarHuesped" Content="Cancelar" Style="{StaticResource SecondaryButton}" Padding="18,8" Margin="8,0,0,0" Click="BtnCancelarHuespedClick"/>
+<Button x:Name="btnNuevoHuesped" Content="Nuevo" Style="{StaticResource SecondaryButton}" Padding="18,8" Margin="8,0,0,0" Click="BtnNuevoHuespedClick"/>
                                     <Button x:Name="btnEliminarHuesped" Content="Eliminar" Style="{StaticResource DangerButton}" Padding="18,8" Margin="8,0,0,0" Click="BtnEliminarHuespedClick"/>
                                 </StackPanel>
                             </StackPanel>

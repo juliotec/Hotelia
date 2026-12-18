@@ -947,7 +947,13 @@ namespace Hotelia
             RefreshHuespedes();
         }
 
-        private void BtnCancelarHuespedClick(object sender, RoutedEventArgs e)
+private void BtnNuevoHuespedClick(object sender, RoutedEventArgs e)
+{
+    LimpiarFormularioHuesped();
+    gridHuespedes.SelectedIndex = -1;
+}
+
+private void BtnCancelarHuespedClick(object sender, RoutedEventArgs e)
         {
             LimpiarFormularioHuesped();
             gridHuespedes.SelectedIndex = -1;
