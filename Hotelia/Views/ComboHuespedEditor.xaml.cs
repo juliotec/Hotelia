@@ -33,8 +33,15 @@ namespace Hotelia.Views
 
             set
             {
+                var idSeleccionado = (combo.SelectedItem as ComboHuespedItem)?.Id ?? -1;
+
                 todosLosHuespedes = value ?? new List<ComboHuespedItem>();
                 AplicarFiltro();
+
+                if (idSeleccionado != -1)
+                {
+                    combo.SelectedItem = todosLosHuespedes.FirstOrDefault(h => h.Id == idSeleccionado);
+                }
             }
         }
 
@@ -47,18 +54,18 @@ namespace Hotelia.Views
 
             set
             {
-                var index = -1;
-
-                for (var i = 0; i < todosLosHuespedes.Count; i++)
+                if (value == null)
                 {
-                    if (todosLosHuespedes[i].Id == (value?.Id ?? -1))
-                    {
-                        index = i;
-                        break;
-                    }
+                    combo.SelectedItem = null;
+                    return;
                 }
 
-                combo.SelectedIndex = index;
+                var item = todosLosHuespedes.FirstOrDefault(h => h.Id == value.Id);
+
+                if (item != null)
+                {
+                    combo.SelectedItem = item;
+                }
             }
         }
 
@@ -114,12 +121,19 @@ namespace Hotelia.Views
             }
 
             aplicandoFiltro = true;
+            var idSeleccionado = (combo.SelectedItem as ComboHuespedItem)?.Id ?? -1;
             var texto = Busqueda?.Trim() ?? string.Empty;
             var filtrados = string.IsNullOrEmpty(texto)
                 ? todosLosHuespedes
                 : todosLosHuespedes.Where(h => h.Display.IndexOf(texto, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
 
             combo.ItemsSource = filtrados;
+
+            if (idSeleccionado != -1)
+            {
+                combo.SelectedItem = filtrados.FirstOrDefault(h => h.Id == idSeleccionado);
+            }
+
             aplicandoFiltro = false;
         }
 
@@ -130,6 +144,9 @@ namespace Hotelia.Views
 
         private void ComboDropDownOpened(object sender, EventArgs e)
         {
+            var txtBusqueda = combo.Template?.FindName("txtBusqueda", combo) as TextBox;
+            txtBusqueda?.Focus();
+
             Busqueda = string.Empty;
         }
 
